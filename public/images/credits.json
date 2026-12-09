@@ -1,0 +1,10 @@
+{
+  "notice": "Illustrative Unsplash moodboard photography, not client work.",
+  "images": {
+    "wedding.jpg": "https://images.unsplash.com/photo-1519741497674-611481863552",
+    "party.jpg": "https://images.unsplash.com/photo-1511795409834-ef04bbd61622",
+    "launch.jpg": "https://images.unsplash.com/photo-1507842217343-583bb7270b66",
+    "graduation.jpg": "https://images.unsplash.com/photo-1627556704302-624286467c65",
+    "details.jpg": "https://images.unsplash.com/photo-1478146896981-b80fe463b330"
+  }
+}

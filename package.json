@@ -1,0 +1,17 @@
+{
+  "name": "captured-by-mahtilda",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "node --test src/booking.test.ts",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
