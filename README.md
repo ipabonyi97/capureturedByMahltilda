@@ -21,6 +21,21 @@ npm run preview
 
 Deploy the generated `dist/` directory to a static hosting provider.
 
+## Hosting
+
+The site is deployed on Cloudflare Pages' Free plan:
+
+- Project: `capturedbymahtilda`
+- Pages URL: https://capturedbymahtilda.pages.dev
+- Production branch: `main`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Build environment: `NODE_VERSION=22.22.0`
+
+Pushing to `main` triggers an automatic deployment. Custom domains are configured through the project's **Custom domains** tab; DNS propagation and HTTPS certificate issuance must finish before a newly added domain is ready.
+
+The GoDaddy-registered domain `capturedbymahtilda.com` uses Cloudflare nameservers `giancarlo.ns.cloudflare.com` and `nelly.ns.cloudflare.com`. Both `@` and `www` point to `capturedbymahtilda.pages.dev`. Existing verification CNAMEs and the DMARC TXT record were preserved. No MX, SPF, or Microsoft 365 autodiscover records were present during migration; domain email is not configured or verified by this deployment.
+
 ## Booking
 
 Enquiries prepare a `mailto:` draft to `chiomachimaobi@yahoo.com`. The visitor must open and send the draft in their own mail app; no data is stored or submitted to a server, and no date is automatically reserved. The email can be changed in `src/booking.ts` and the noscript fallback in `index.html`.
@@ -36,13 +51,10 @@ Enquiries prepare a `mailto:` draft to `chiomachimaobi@yahoo.com`. The visitor m
 
 Illustrative photographs are downloaded from Unsplash and served locally. See `public/images/credits.json` for source URLs. These are not presented as Mahtilda's work.
 
-## Connect GitHub
+## GitHub
 
-Git is initialized locally on `main` with an initial commit. Once you create an empty GitHub repository:
+The repository is connected and pushed to https://github.com/ipabonyi97/capureturedByMahltilda.
 
 ```sh
-git remote add origin https://github.com/YOUR-USERNAME/captured-by-mahtilda.git
 git push -u origin main
 ```
-
-No remote is configured until a repository URL is supplied.
