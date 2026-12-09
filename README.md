@@ -2,6 +2,8 @@
 
 A responsive editorial portfolio for an event content creator, built with TypeScript and Vite. Includes an event-inspiration gallery with category filters and accessible dialogs, service selection, mobile navigation, and an email enquiry form.
 
+The hero uses separate grid columns for the headline and image, with headline sizing based on its available column width. It stacks vertically on screens up to 580px wide.
+
 ## Develop
 
 Requires Node.js 22.18+ (or a newer supported release).

@@ -207,3 +207,11 @@ h1 em,h2 em{letter-spacing:inherit}
 @media(max-width:1100px){.header nav{gap:14px}.nav-book{gap:12px;padding:12px 15px}}
 @media(max-width:800px){.service-grid{grid-template-columns:1fr}.service-card{padding:27px}.service-card .button{padding:17px 23px}.service-card .text-link{gap:20px}.hero-foot{gap:20px;align-items:flex-start}.hero-foot>span{flex:1}.hero-foot a{flex:1}.brand{font-size:16px}.header{gap:12px}}
 @media(max-width:580px){.hero-foot{flex-direction:column;gap:14px}.hero-foot a{gap:12px}.filters{gap:8px}.filter{padding:10px 14px}.visual-top{gap:12px}.visual-top>span:last-child{max-width:145px;text-align:right}.card-category{left:8px;right:8px;width:fit-content;max-width:calc(100% - 16px);padding:6px 8px}.card-title{gap:5px}.footer-bottom p{line-height:1.6}.booking-copy>.eyebrow{letter-spacing:1px}.brand-icon{width:38px}}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:clamp(24px,4vw,56px);row-gap:56px;align-items:start}
+.hero-copy{width:100%;min-width:0;container-type:inline-size}
+.hero h1{font-size:clamp(32px,14cqi,88px)}
+.hero-star{font-size:.65em;margin-left:.15em}
+.hero-visual{position:relative;top:auto;right:auto;width:100%;margin-top:0}
+.hero-foot{grid-column:1/-1;margin-top:0}
+@media(max-width:580px){.hero{grid-template-columns:minmax(0,1fr);row-gap:33px}.hero-foot{margin-top:12px}}
