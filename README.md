@@ -28,6 +28,8 @@ The site is deployed on Cloudflare Pages' Free plan:
 - Project: `capturedbymahtilda`
 - Pages URL: https://capturedbymahtilda.pages.dev
 - Production branch: `main`
+- Automatic production deployments: enabled
+- Preview branch deployments: disabled (only `main` automatically builds and deploys)
 - Build command: `npm run build`
 - Output directory: `dist`
 - Build environment: `NODE_VERSION=22.22.0`
