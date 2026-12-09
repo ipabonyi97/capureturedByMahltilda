@@ -44,7 +44,7 @@ Enquiries prepare a `mailto:` draft to `chiomachimaobi@yahoo.com`. The visitor m
 
 - Replace illustrative stock images with Mahtilda's own authorized work. The gallery explicitly labels the current images as inspiration, not client projects.
 - Confirm service descriptions, delivery terms, availability, and pricing with the studio.
-- Google Fonts is used for DM Sans and Manrope; the page has system font fallbacks.
+- The white theme uses Google Fonts for Inter and Space Grotesk, with system font fallbacks. Body text is 16px, controls and labels are 14px, and small details are at least 12px.
 - Add a form backend only if server-side delivery is desired.
 
 ## Images
