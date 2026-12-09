@@ -1,5 +1,5 @@
 import './style.css'
-import { bookingEmail, buildBookingEmail } from './booking'
+import { bookingEmail, bookingEndpoint, submitBooking } from './booking'
 
 const arrow = '<span aria-hidden="true">↗</span>'
 const events = [
@@ -53,7 +53,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <section class="process section-shell section-space"><p class="eyebrow">GOOD MEMORIES. SIMPLE PROCESS.</p><div class="process-grid"><div><span>01 / SAY HELLO</span><h3>Tell me the vision.</h3><p>Your date, your event, your vibe. We’ll find the right fit together.</p></div><div><span>02 / BE FULLY THERE</span><h3>Enjoy your moment.</h3><p>Put your phone down. Celebrate with your people. I’ve got the content.</p></div><div><span>03 / RELIVE IT ALL</span><h3>Replay the feeling.</h3><p>Receive your memories on our agreed timeline. Watch, share, repeat.</p></div></div></section>
     <section class="booking section-shell section-space" id="booking">
       <div class="booking-copy"><p class="eyebrow"><span class="status-dot"></span> LET’S MAKE SOMETHING MEANINGFUL</p><h2>A good day.<br>An even better<br><em>memory.</em><span aria-hidden="true">✳</span></h2><p>Got a date in mind? A vision in your head?<br>I’d love to hear all about it.</p><a class="email-link" href="mailto:${bookingEmail}">${bookingEmail} ${arrow}</a></div>
-      <form class="booking-form"><h3>Tell me what you’re celebrating.</h3><div class="form-row"><label>Your name<input name="name" autocomplete="name" placeholder="The main character" required maxlength="100"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label></div><div class="form-row"><label>What’s the occasion?<select name="event" required><option value="">Choose your event</option><option>Wedding</option><option>Birthday</option><option>Book launch</option><option>Graduation</option><option>Party</option><option>Brand event</option><option>Something else</option></select></label><label>Event date<input name="date" type="date" required></label></div><label>Where’s the magic happening?<input name="location" placeholder="City or venue" required maxlength="200"></label><label>Your vision<textarea name="message" rows="3" placeholder="Tell me the vibe, the details, and what you have in mind…" maxlength="2000"></textarea></label><input type="hidden" name="package" value=""><button class="button button-lime" type="submit">Let’s capture your day ${arrow}</button><p class="form-note">This prepares an email in your mail app. Send it there to make your enquiry. Your date is not reserved until confirmed.</p><p id="form-status" role="status" aria-live="polite"></p><a id="email-draft" class="text-link" hidden>Open your email draft ${arrow}</a></form>
+      <form class="booking-form" action="${bookingEndpoint}" method="POST"><h3>Tell me what you’re celebrating.</h3><div class="form-row"><label>Your name<input name="name" autocomplete="name" placeholder="The main character" required maxlength="100"></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label></div><div class="form-row"><label>What’s the occasion?<select name="event" required><option value="">Choose your event</option><option>Wedding</option><option>Birthday</option><option>Book launch</option><option>Graduation</option><option>Party</option><option>Brand event</option><option>Something else</option></select></label><label>Event date<input name="date" type="date" required></label></div><label>Where’s the magic happening?<input name="location" placeholder="City or venue" required maxlength="200"></label><label>Your vision<textarea name="message" rows="3" placeholder="Tell me the vibe, the details, and what you have in mind…" maxlength="2000"></textarea></label><input type="hidden" name="package" value=""><button class="button button-lime" type="submit">Let’s capture your day ${arrow}</button><p class="form-note">Your details are processed by <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Formspree</a> and sent to Mahtilda to follow up on your enquiry. Your date is not reserved until confirmed. Prefer email? Use the address above.</p><p id="form-status" role="status" aria-live="polite" tabindex="-1"></p></form>
     </section>
   </main>
   <footer class="footer section-shell"><a class="footer-brand" href="#">Captured<span>ByMahtilda</span><span class="footer-star" aria-hidden="true">✳</span></a><div class="footer-bottom"><p>YOUR LIFE. BEAUTIFULLY CAPTURED.</p><span>© ${new Date().getFullYear()} CapturedByMahtilda</span><a href="#main">BACK TO THE GOOD STUFF ↑</a></div></footer>
@@ -118,36 +118,58 @@ dialog.addEventListener('click', event => {
 document.querySelector('#dialog-book')!.addEventListener('click', () => dialog.close())
 
 const form = document.querySelector<HTMLFormElement>('.booking-form')!
-function clearDraft() {
-  const draft = document.querySelector<HTMLAnchorElement>('#email-draft')!
-  draft.hidden = true
-  draft.removeAttribute('href')
-  document.querySelector('#form-status')!.textContent = ''
+const formStatus = document.querySelector<HTMLElement>('#form-status')!
+const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+let sending = false
+function clearStatus() {
+  if (!sending) formStatus.textContent = ''
 }
-form.addEventListener('input', clearDraft)
-form.addEventListener('change', clearDraft)
+form.addEventListener('input', clearStatus)
+form.addEventListener('change', clearStatus)
 const dateInput = form.elements.namedItem('date') as HTMLInputElement
 const today = new Date()
 dateInput.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 document.querySelectorAll<HTMLAnchorElement>('[data-package]').forEach(link => {
   link.addEventListener('click', () => {
-    clearDraft()
+    if (sending) return
+    clearStatus()
     const packageInput = form.elements.namedItem('package') as HTMLInputElement
     packageInput.value = link.dataset.package ?? ''
     document.querySelector('#form-status')!.textContent = `Interested in: ${packageInput.value}. Tell me about your event below.`
   })
 })
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault()
+  if (sending || !form.reportValidity()) return
   const values = new FormData(form)
   const get = (name: string) => String(values.get(name) ?? '').trim()
   if (['name', 'email', 'location'].some(name => !get(name))) {
-    document.querySelector('#form-status')!.textContent = 'Please enter your name, email, and event location.'
+    formStatus.textContent = 'Please enter your name, email, and event location.'
+    formStatus.focus()
     return
   }
-  const href = buildBookingEmail({ name: get('name'), email: get('email'), event: get('event'), date: get('date'), location: get('location'), message: get('message'), package: get('package') })
-  const draft = document.querySelector<HTMLAnchorElement>('#email-draft')!
-  draft.href = href
-  draft.hidden = false
-  document.querySelector('#form-status')!.textContent = 'Your email draft is ready. Open it below and send it from your mail app. If you don’t have a mail app, email the address shown here with your event details.'
+  sending = true
+  submitButton.disabled = true
+  submitButton.textContent = 'Sending your enquiry…'
+  form.setAttribute('aria-busy', 'true')
+  const controls = form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')
+  controls.forEach(control => { control.disabled = true })
+  formStatus.textContent = 'Sending your enquiry…'
+  try {
+    await submitBooking({ name: get('name'), email: get('email'), event: get('event'), date: get('date'), location: get('location'), message: get('message'), package: get('package') })
+    form.reset()
+    formStatus.textContent = 'Thank you! Your enquiry has been submitted to Mahtilda. She’ll follow up by email. Your date is not reserved until confirmed.'
+  } catch (error) {
+    console.error('Enquiry submission failed', error instanceof Error ? error.message : 'Unknown error')
+    formStatus.textContent = error instanceof Error && !['TypeError', 'TimeoutError', 'SyntaxError', 'AbortError'].includes(error.name)
+      ? error.message
+      : 'We could not confirm your enquiry was sent. Your details are still here. Please email Mahtilda directly before trying again.'
+  } finally {
+    sending = false
+    controls.forEach(control => { control.disabled = false })
+    submitButton.disabled = false
+    submitButton.innerHTML = `Let’s capture your day ${arrow}`
+    form.removeAttribute('aria-busy')
+    formStatus.focus()
+  }
 })

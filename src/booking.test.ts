@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bookingEmail, buildBookingEmail } from './booking.ts'
+import { bookingEndpoint, submitBooking } from './booking.ts'
 
 const details = {
   name: 'Ada & James',
@@ -12,18 +12,30 @@ const details = {
   package: 'The main event',
 }
 
-test('prepares an email with all details and safely encoded special characters', () => {
-  const url = new URL(buildBookingEmail(details))
-  assert.equal(url.pathname, bookingEmail)
-  assert.equal(url.searchParams.get('subject'), 'Event enquiry: Wedding — 2027-06-12')
-  const body = url.searchParams.get('body')!
-  for (const value of Object.values(details)) assert.ok(body.includes(value))
-  assert.equal(url.hash, '')
+test('submits all event details and the reply email to Formspree', async context => {
+  const request = context.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+    assert.equal(url, bookingEndpoint)
+    assert.equal(options.method, 'POST')
+    assert.deepEqual(JSON.parse(String(options.body)), {
+      ...details,
+      _subject: 'Event enquiry: Wedding — 2027-06-12',
+    })
+    return Response.json({ ok: true })
+  })
+  await submitBooking(details)
+  assert.equal(request.mock.callCount(), 1)
 })
 
-test('omits an unselected package and invites discussion when the vision is blank', () => {
-  const url = new URL(buildBookingEmail({ ...details, package: '', message: '' }))
-  const body = url.searchParams.get('body')!
-  assert.ok(!body.includes('Experience:'))
-  assert.ok(body.includes('Let’s discuss the details together.'))
+test('reports rejection and quota limits without claiming success', async context => {
+  const request = context.mock.method(globalThis, 'fetch', async () => new Response('', { status: 422 }))
+  await assert.rejects(submitBooking(details), /did not accept/)
+  request.mock.mockImplementation(async () => new Response('', { status: 429 }))
+  await assert.rejects(submitBooking(details), /at its limit/)
+})
+
+test('requires positive confirmation and surfaces network failures', async context => {
+  const request = context.mock.method(globalThis, 'fetch', async () => Response.json({ ok: false }))
+  await assert.rejects(submitBooking(details), /could not confirm/)
+  request.mock.mockImplementation(async () => { throw new TypeError('Failed to fetch') })
+  await assert.rejects(submitBooking(details), /Failed to fetch/)
 })
